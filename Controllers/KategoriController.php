@@ -75,10 +75,16 @@ class KategoriController extends Controller
     }
 
     /**
-     * Menyimpan kategori baru.
+     * Menyimpan kategori, baik tambah maupun ubah.
      *
-     * Input  : kode_kategori, nama_kategori, keterangan dari $_POST.
-     * Proses : periksa token keamanan, validasi isian, lalu simpan.
+     * Method ini menangani DUA hal sekaligus. Tidak perlu membuat
+     * simpanTambah() dan simpanUbah() terpisah, karena langkahnya sama:
+     * validasi lalu simpan. Pembedanya cuma satu, yaitu ada tidaknya id
+     * yang dikirim formulir.
+     *
+     * Input  : kode_kategori, nama_kategori, keterangan, dan id (opsional).
+     * Proses : periksa token keamanan, validasi isian, lalu simpan atau
+     *          perbarui sesuai ada tidaknya id.
      * Output : redirect ke daftar kategori beserta notifikasi.
      *
      * @return void
@@ -92,6 +98,11 @@ class KategoriController extends Controller
 
         // Token keamanan wajib diperiksa pada setiap POST.
         $this->wajibCsrf('index.php?page=kategori');
+
+        // Inilah pembeda tambah dan ubah. Saat menambah, formulir tidak
+        // mengirim input id sama sekali, sehingga nilainya 0.
+        $id     = (int) $this->post('id', 0);
+        $ubahan = $id > 0;
 
         $data = [
             'kode_kategori' => strtoupper((string) $this->post('kode_kategori')),
@@ -110,7 +121,12 @@ class KategoriController extends Controller
 
         if ($data['kode_kategori'] === '') {
             $galat[] = 'Kode kategori wajib diisi';
-        } elseif ($this->kategoriModel->exists('kode_kategori', $data['kode_kategori'])) {
+        } elseif ($this->kategoriModel->exists(
+            'kode_kategori', $data['kode_kategori'], $ubahan ? $id : null
+        )) {
+            // Argumen ketiga mengecualikan baris yang sedang diubah.
+            // Tanpa itu, data akan dianggap bentrok dengan dirinya
+            // sendiri dan perubahan selalu ditolak.
             $galat[] = 'Kode kategori sudah dipakai';
         }
 
@@ -120,26 +136,53 @@ class KategoriController extends Controller
 
         if ($galat !== []) {
             Flash::gagal(implode('. ', $galat) . '.');
-            $this->redirect('index.php?page=kategori&aksi=tambah');
+
+            // Kembalikan ke formulir yang sesuai.
+            $this->redirect('index.php?page=kategori&aksi='
+                . ($ubahan ? 'ubah&id=' . $id : 'tambah'));
         }
 
         // Validasi di peramban (atribut required) mudah dilewati, jadi
         // pemeriksaan di sisi server seperti di atas tetap wajib ada.
 
-        $this->kategoriModel->create($data);
+        if ($ubahan) {
+            $this->kategoriModel->update($id, $data);
+            Flash::sukses('Kategori berhasil diperbarui.');
+        } else {
+            $this->kategoriModel->create($data);
+            Flash::sukses('Kategori berhasil ditambahkan.');
+        }
 
-        Flash::sukses('Kategori berhasil ditambahkan.');
         $this->redirect('index.php?page=kategori');
     }
 
     /**
      * Menampilkan formulir ubah kategori.
      *
+     * Input  : $_GET['id'].
+     * Proses : ambil data kategori tersebut dari model.
+     * Output : halaman page/kategori/form.php yang sudah terisi.
+     *
      * @return void
      */
     public function ubah(): void
     {
-        // TODO 9 - dikerjakan pada Pertemuan 4 (ubah data)
+        $id       = (int) $this->get('id');
+        $kategori = $this->kategoriModel->find($id);
+
+        // Wajib diperiksa. Tanpa ini, halaman akan galat saat ada yang
+        // mengetik id sembarangan di URL.
+        if ($kategori === null) {
+            Flash::gagal('Kategori tidak ditemukan.');
+            $this->redirect('index.php?page=kategori');
+        }
+
+        // Perhatikan: view yang dipanggil SAMA dengan view pada tambah().
+        // Yang berbeda hanya isi 'kategori': berupa data, bukan null.
+        $this->view('kategori/form', [
+            'judul'    => 'Ubah Kategori',
+            'kategori' => $kategori,
+        ]);
     }
 
     /**

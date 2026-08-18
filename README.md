@@ -1,40 +1,67 @@
-# SIPALAT — Kunci Jawaban Pertemuan 3
+# SIPALAT — Kunci Jawaban Pertemuan 4
 
-Branch **`jawaban-p3-create`** — modul Kategori sampai tahap **tambah data**.
+Branch **`jawaban-p4-update`** — modul Kategori sampai tahap **ubah data**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 3 — CREATE (tambah data) |
-| **TODO terisi** | 1, 2, 5, 6, 7, 8, 11, 13, 14, 15 |
-| **Belum dikerjakan** | 3, 4, 9, 10, 12 |
+| **Materi** | Pertemuan 4 — UPDATE (ubah data) |
+| **TODO terisi** | 1, 2, 5, 6, 7, 8, 9, 11, 12a, 13, 14, 15 |
+| **Belum dikerjakan** | 3, 4, 10, 12b |
 
 ## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Controllers/KategoriController.php` | `tambah()` dan `simpan()` |
-| `page/kategori/form.php` | formulir isian beserta `csrfField()` |
-| `index.php` | rute `tambah` dan `simpan` |
+| `Controllers/KategoriController.php` | `ubah()`, dan `simpan()` diperluas |
+| `page/kategori/form.php` | penanda `$ubahan`, input id tersembunyi, pengisian nilai |
+| `page/kategori/index.php` | tombol Ubah pada kolom Aksi |
+| `index.php` | rute `ubah` |
 
-## Tiga hal yang ditekankan
+## Pelajaran utama pertemuan ini
 
-**1. Validasi dikumpulkan, tidak berhenti di kesalahan pertama.**
-Semua kesalahan dimasukkan ke array `$galat` lebih dulu, baru ditampilkan
-sekaligus. Kalau berhenti di kesalahan pertama, pengguna harus mengirim
-form berkali-kali untuk tahu seluruh isian yang salah.
+**Satu formulir dan satu method untuk dua keperluan.**
 
-**2. Validasi peramban tidak cukup.**
-Atribut `required` pada input mudah dilewati lewat *developer tools*.
-Pemeriksaan di `simpan()` itulah pengaman sebenarnya.
+Reflek pertama siswa biasanya membuat `form_ubah.php` dan `simpanUbah()`
+yang terpisah. Padahal isian yang diminta sama persis, dan langkahnya juga
+sama: validasi lalu simpan.
 
-**3. Token CSRF wajib di dua tempat.**
-`csrfField()` di dalam form, dan `wajibCsrf()` di awal `simpan()`.
-Keduanya harus ada; salah satu saja tidak melindungi.
+Pembedanya hanya **satu baris**:
+
+```php
+$id     = (int) $this->post('id', 0);
+$ubahan = $id > 0;
+```
+
+Saat menambah, formulir tidak mengirim input `id` sama sekali, sehingga
+nilainya `0`. Saat mengubah, input tersembunyi berisi id yang dikirim.
+
+Di sisi view, pembedanya juga satu baris:
+
+```php
+$ubahan = $kategori !== null;
+```
+
+## Jebakan yang hampir selalu muncul
+
+Saat mengubah data tanpa mengganti kodenya, pemeriksaan kode kembar akan
+menolak — karena data dianggap bentrok **dengan dirinya sendiri**.
+
+Perbaikannya ada di argumen ketiga `exists()`, yang mengecualikan baris
+yang sedang diubah:
+
+```php
+$this->kategoriModel->exists(
+    'kode_kategori', $data['kode_kategori'], $ubahan ? $id : null
+)
+```
+
+Biarkan siswa menemui galat ini lebih dulu sebelum diberi tahu
+perbaikannya — jauh lebih membekas.
 
 ## Membandingkan dengan tahap sebelumnya
 
 ```bash
-git diff jawaban-p2-read jawaban-p3-create
+git diff jawaban-p3-create jawaban-p4-update
 ```
 
 ## Tahap lainnya
@@ -43,8 +70,8 @@ git diff jawaban-p2-read jawaban-p3-create
 |--------|-----------|
 | `starter-murid` | kerangka kosong berisi TODO |
 | `jawaban-p2-read` | 2 — tampil data |
-| **`jawaban-p3-create`** | **3 — tambah data (branch ini)** |
-| `jawaban-p4-update` | 4 — ubah data |
+| `jawaban-p3-create` | 3 — tambah data |
+| **`jawaban-p4-update`** | **4 — ubah data (branch ini)** |
 | `jawaban-p5-delete` | 5 — hapus data |
 | `main` | aplikasi lengkap |
 

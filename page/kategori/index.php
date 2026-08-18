@@ -68,15 +68,15 @@ if (!defined('APP_NAME')) {
                             <td class="small text-muted"><?= e(potong($k['keterangan'], 60)) ?></td>
                             <td class="text-end text-nowrap">
                                 <?php
-                                /* -------------------------------------------------
-                                 * TODO 12 - tombol Ubah dan Hapus.
-                                 *
-                                 * Tombol Ubah  dikerjakan pada Pertemuan 4.
-                                 * Tombol Hapus dikerjakan pada Pertemuan 5.
-                                 * -------------------------------------------------
-                                 */
+                                // Tombol Ubah cukup tautan biasa, karena hanya
+                                // membuka halaman dan tidak mengubah data.
                                 ?>
-                                <span class="text-muted small">-</span>
+                                <a href="index.php?page=kategori&aksi=ubah&id=<?= (int) $k['id'] ?>"
+                                   class="btn btn-sm btn-outline-primary" title="Ubah">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                                <?php /* Tombol Hapus dikerjakan pada Pertemuan 5. */ ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

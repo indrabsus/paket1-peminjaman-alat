@@ -1,13 +1,17 @@
 <?php
 /**
- * Formulir tambah kategori.
+ * Formulir tambah DAN ubah kategori.
+ *
+ * SATU berkas ini dipakai untuk DUA keperluan. Tidak perlu membuat
+ * form_tambah.php dan form_ubah.php terpisah, karena isian yang diminta
+ * sama persis. Yang berbeda hanya nilai awalnya.
  *
  * Variabel yang dikirim controller:
  *   string     $judul     judul halaman
- *   array|null $kategori  null berarti mode tambah (form kosong)
+ *   array|null $kategori  null  -> mode TAMBAH (form kosong)
+ *                         array -> mode UBAH  (form terisi data lama)
  *
- * Catatan: pada Pertemuan 4 berkas ini akan dikembangkan supaya bisa
- * dipakai untuk mengubah data juga, memakai berkas yang sama persis.
+ * Nilai null itulah satu-satunya pembeda kedua mode tersebut.
  *
  * @package PeminjamanAlat\Page
  */
@@ -15,11 +19,15 @@
 if (!defined('APP_NAME')) {
     exit('Akses langsung tidak diizinkan.');
 }
+
+// Penanda mode. Dipakai berkali-kali di bawah: menentukan judul,
+// mengisi nilai input, dan memutuskan perlu tidaknya input id.
+$ubahan = $kategori !== null;
 ?>
 
 <div class="page-head">
     <div>
-        <h1>Tambah Kategori</h1>
+        <h1><?= $ubahan ? 'Ubah Kategori' : 'Tambah Kategori' ?></h1>
         <p class="subtitle">Kode kategori bersifat unik dan dipakai sebagai penanda.</p>
     </div>
 
@@ -40,6 +48,16 @@ if (!defined('APP_NAME')) {
                 ?>
                 <?= csrfField() ?>
 
+                <?php if ($ubahan): ?>
+                    <?php
+                    // Input id inilah yang memberitahu controller bahwa
+                    // data ini DIUBAH, bukan ditambah. Saat mode tambah,
+                    // input ini tidak dikirim sama sekali, sehingga
+                    // $this->post('id', 0) bernilai 0 di simpan().
+                    ?>
+                    <input type="hidden" name="id" value="<?= (int) $kategori['id'] ?>">
+                <?php endif; ?>
+
                 <div class="card-body">
                     <div class="row g-3">
 
@@ -51,7 +69,7 @@ if (!defined('APP_NAME')) {
                                    class="form-control text-uppercase"
                                    id="kode_kategori"
                                    name="kode_kategori"
-                                   value=""
+                                   value="<?= $ubahan ? e($kategori['kode_kategori']) : '' ?>"
                                    placeholder="KTG-001"
                                    required>
                             <div class="form-text">Harus unik, tidak boleh sama dengan kategori lain.</div>
@@ -65,7 +83,7 @@ if (!defined('APP_NAME')) {
                                    class="form-control"
                                    id="nama_kategori"
                                    name="nama_kategori"
-                                   value=""
+                                   value="<?= $ubahan ? e($kategori['nama_kategori']) : '' ?>"
                                    placeholder="mis. Elektronik"
                                    required>
                         </div>
@@ -82,7 +100,7 @@ if (!defined('APP_NAME')) {
                                       id="keterangan"
                                       name="keterangan"
                                       rows="3"
-                                      placeholder="Penjelasan singkat isi kategori ini"></textarea>
+                                      placeholder="Penjelasan singkat isi kategori ini"><?= $ubahan ? e($kategori['keterangan']) : '' ?></textarea>
                         </div>
 
                     </div>
