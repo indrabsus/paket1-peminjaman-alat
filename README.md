@@ -48,12 +48,19 @@ kode PHP-nya.
 
 ---
 
-## Berkas Kerangka Modul Kategori
+## Berkas Kerangka
 
-Modul Kategori sudah disiapkan berkas kerangkanya. Struktur kelas, nama
-method, dan penjelasannya sudah lengkap — yang dikosongkan hanya isi
-method, ditandai `TODO`. Siswa mengisi bagian kosong, bukan menulis dari
-halaman putih.
+Dua modul sudah disiapkan berkas kerangkanya. Struktur kelas, nama method,
+dan penjelasannya sudah lengkap — yang dikosongkan hanya isi method,
+ditandai `TODO`. Siswa mengisi bagian kosong, bukan menulis dari halaman
+putih.
+
+Kerjakan berurutan sesuai nomornya. Cari dengan menekan `Ctrl+F` lalu
+ketik `TODO`.
+
+### Modul 1 — Kategori (TODO 1–15)
+
+Modul paling sederhana: tanpa relasi, seluruh isian berupa teks.
 
 | Berkas | TODO | Bagian yang dikerjakan |
 |--------|:----:|------------------------|
@@ -63,18 +70,52 @@ halaman putih.
 | `page/kategori/index.php` | 11–12 | Baris tabel dan tombol aksi |
 | `page/kategori/form.php` | 13–15 | Mode form, input tersembunyi, isian |
 
-Kerjakan berurutan sesuai nomornya. Cari dengan menekan `Ctrl+F` lalu
-ketik `TODO`.
+### Modul 2 — Alat (TODO 16–30)
 
-**Rutenya sengaja belum didaftarkan.** Mendaftarkan rute di `index.php`
-adalah langkah 4 yang harus dikerjakan sendiri — itulah bagian yang
-mengajarkan cara kerja router.
+Kerjakan **setelah** Kategori tuntas. Polanya sama, ditambah tiga hal baru.
 
-Bila macet, bandingkan dengan versi jadinya:
+| Berkas | TODO | Bagian yang dikerjakan |
+|--------|:----:|------------------------|
+| `Models/AlatModel.php` | 16–18 | Nama tabel, daftar kolom, baca dari VIEW |
+| `Models/AlatModel.php` | 19–20 | *(lanjutan)* `sedangDipinjam()`, penyesuaian stok |
+| `Controllers/AlatController.php` | 21–26 | Konstruktor, tampil, tambah, simpan, ubah, hapus |
+| `page/alat/index.php` | 27–28 | Baris tabel dan kolom stok berwarna |
+| `page/alat/form.php` | 29–30 | Dropdown kategori dan isian lainnya |
+
+**Yang baru di modul ini:**
+
+| Konsep | Muncul di | Penjelasan singkat |
+|--------|-----------|--------------------|
+| **Relasi & dropdown** | TODO 29 | Yang dilihat pengguna nama kategori, yang dikirim id-nya |
+| **VIEW basis data** | TODO 18 | JOIN sudah disiapkan sekali di basis data sebagai `v_alat_lengkap` |
+| **Validasi angka & pilihan** | TODO 24 | Stok tidak boleh negatif; isi dropdown wajib diperiksa ulang di server |
+| **Kolom diisi trigger** | TODO 17 | `stok_tersedia` diurus basis data, tidak pernah diambil dari form |
+| **Menangkap exception** | TODO 20, 24 | Model melempar `RuntimeException`, controller menangkap jadi pesan |
+
+Bagian tersulitnya adalah **TODO 20** — menyesuaikan `stok_tersedia` saat
+stok fisik diubah. Contoh kasusnya: alat berstok 10 dengan 3 unit sedang
+dipinjam, lalu stok ditambah jadi 15. Stok tersedia yang benar adalah 12,
+bukan 15. Beri waktu lebih untuk bagian ini.
+
+**Rute kedua modul sengaja belum didaftarkan.** Mendaftarkan rute di
+`index.php` adalah langkah 4 yang harus dikerjakan sendiri — itulah bagian
+yang mengajarkan cara kerja router.
+
+Bila macet, lihat versi jadinya tanpa perlu berpindah branch:
 
 ```bash
 git show main:Controllers/KategoriController.php
+git show main:Models/AlatModel.php
 ```
+
+Untuk modul Kategori tersedia pula kunci jawaban bertahap per pertemuan:
+
+| Branch | Pertemuan |
+|--------|-----------|
+| `jawaban-p2-read` | 2 — tampil data |
+| `jawaban-p3-create` | 3 — tambah data |
+| `jawaban-p4-update` | 4 — ubah data |
+| `jawaban-p5-delete` | 5 — hapus data |
 
 ---
 
