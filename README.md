@@ -1,51 +1,70 @@
-# SIPALAT — Kunci Jawaban Pertemuan 6
+# SIPALAT — Kunci Jawaban Pertemuan 7
 
-Branch **`jawaban-alat-p6-read`** — modul **Alat** sampai tahap **menampilkan data**.
+Branch **`jawaban-alat-p7-create`** — modul **Alat** sampai tahap **tambah data**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 6 — Alat, READ (tampil data) |
-| **TODO terisi** | 16, 17, 18, 21, 22, 27, 28 |
-| **Prasyarat** | Modul Kategori sudah tuntas (`jawaban-p5-delete`) |
+| **Materi** | Pertemuan 7 — Alat, CREATE (tambah data) |
+| **TODO terisi** | + 23, 24, 29, 30 |
 
-## Yang dikerjakan di pertemuan ini
+## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Models/AlatModel.php` | `$table`, `$fillable`, `semuaDenganKategori()` |
-| `Controllers/AlatController.php` | konstruktor (dua model) dan `index()` |
-| `page/alat/index.php` | baris tabel dan kolom stok berwarna |
-| `index.php` | rute `alat` → `index` |
-| `components/menu.php` | menu Data Alat |
+| `Controllers/AlatController.php` | `tambah()` dan `simpan()` |
+| `page/alat/form.php` | formulir lengkap beserta dropdown kategori |
+| `index.php` | rute `tambah` dan `simpan` |
 
-## Dua hal baru dibanding modul Kategori
+## Materi inti: dropdown relasi
 
-**1. Controller memakai dua model.**
+Ini isian pertama yang berupa **pilihan**, bukan ketikan bebas. Sebuah
+dropdown selalu punya dua sisi:
 
-`AlatController` memanggil `AlatModel` **dan** `KategoriModel`. Itu wajar —
-sebuah controller boleh memanggil model mana pun yang datanya ia butuhkan.
-Yang dilarang adalah controller menulis SQL sendiri.
+| | |
+|---|---|
+| Yang **dilihat** pengguna | nama kategori, misalnya "Elektronik" |
+| Yang **dikirim** ke server | id kategori, misalnya `1` |
 
-**2. Data diambil dari VIEW, bukan tabel.**
+Kolom `id_kategori` di basis data menyimpan angkanya, bukan namanya.
 
-Tabel `alat` hanya menyimpan `id_kategori` berupa angka. Supaya yang tampil
-nama kategorinya, dibutuhkan JOIN. Query JOIN itu sudah disiapkan sekali di
-basis data sebagai VIEW `v_alat_lengkap`, sehingga model cukup membacanya
-seperti tabel biasa:
+**Pilihan kosong di paling atas wajib ada:**
 
 ```php
-return $this->db->fetchAll(
-    "SELECT * FROM `v_alat_lengkap` ORDER BY `nama_alat` ASC"
-);
+<option value="">-- Pilih Kategori --</option>
 ```
 
-Tanyakan ke siswa: *kenapa tidak menulis JOIN langsung di model?* Jawabannya,
-query yang sama akan berulang di banyak tempat. VIEW menulisnya sekali saja.
+Tanpa itu, pilihan pertama otomatis terpilih dan pengguna bisa menyimpan
+kategori yang sebenarnya tidak pernah ia pilih.
+
+## Validasi: tiga jenis baru
+
+Modul Kategori hanya memvalidasi teks kosong. Di sini ada tiga jenis baru:
+
+| Jenis | Contoh | Kenapa perlu |
+|-------|--------|--------------|
+| **Relasi** | `id_kategori <= 0` | Pengguna bisa melewati dropdown |
+| **Angka** | `stok < 0` | Stok negatif tidak masuk akal |
+| **Pilihan tetap** | `in_array($kondisi, [...], true)` | Isi dropdown mudah diubah lewat *developer tools* |
+
+Yang ketiga paling sering terlupakan. Dropdown **bukan** pengaman — isinya
+bisa diganti sesuka hati dari peramban. Nilai dari dropdown wajib diperiksa
+ulang di server.
+
+Argumen `true` pada `in_array()` berarti perbandingan ketat, ikut memeriksa
+tipe data. Biasakan selalu memakainya.
+
+## Yang tidak perlu dikerjakan
+
+Kolom `stok_tersedia` **tidak** diisi saat menambah. Trigger
+`trg_alat_before_insert` di basis data yang menyamakannya dengan `stok`.
+
+Tunjukkan buktinya ke siswa: tambahkan alat berstok 8, lalu periksa di
+phpMyAdmin — `stok_tersedia` sudah terisi 8 tanpa ditulis di kode.
 
 ## Membandingkan
 
 ```bash
-git diff jawaban-p5-delete jawaban-alat-p6-read
+git diff jawaban-alat-p6-read jawaban-alat-p7-create
 ```
 
 ## Tahap lainnya
@@ -54,8 +73,8 @@ git diff jawaban-p5-delete jawaban-alat-p6-read
 |--------|-----------|
 | `starter-murid` | kerangka TODO 1–30 |
 | `jawaban-p2-read` … `jawaban-p5-delete` | 2–5 — modul Kategori |
-| **`jawaban-alat-p6-read`** | **6 — Alat, tampil data (branch ini)** |
-| `jawaban-alat-p7-create` | 7 — Alat, tambah data |
+| `jawaban-alat-p6-read` | 6 — Alat, tampil data |
+| **`jawaban-alat-p7-create`** | **7 — Alat, tambah data (branch ini)** |
 | `jawaban-alat-p8-update` | 8 — Alat, ubah data |
 | `jawaban-alat-p9-delete` | 9 — Alat, hapus data |
 | `main` | aplikasi lengkap |

@@ -59,21 +59,98 @@ class AlatController extends Controller
     /**
      * Menampilkan formulir tambah alat.
      *
+     * Input  : tidak ada.
+     * Proses : siapkan form kosong beserta daftar kategori untuk dropdown.
+     * Output : halaman page/alat/form.php.
+     *
      * @return void
      */
     public function tambah(): void
     {
-        // TODO 23 - dikerjakan pada Pertemuan 7 (tambah data)
+        // Bedanya dengan Kategori: form ini butuh DAFTAR KATEGORI untuk
+        // mengisi pilihan dropdown. Tanpa itu dropdown-nya kosong dan
+        // alat tidak bisa disimpan.
+        $this->view('alat/form', [
+            'judul'        => 'Tambah Alat',
+            'alat'         => null,
+            'kategoriList' => $this->kategoriModel->all('nama_kategori ASC'),
+            'kodeBaru'     => $this->alatModel->kodeBerikutnya(),
+        ]);
     }
 
     /**
-     * Menyimpan data alat.
+     * Menyimpan alat baru.
+     *
+     * Input  : seluruh field dari $_POST.
+     * Proses : periksa token keamanan, validasi isian, lalu simpan.
+     * Output : redirect ke daftar alat beserta notifikasi.
      *
      * @return void
      */
     public function simpan(): void
     {
-        // TODO 24 - dikerjakan pada Pertemuan 7 (tambah data)
+        if (!$this->isPost()) {
+            $this->redirect('index.php?page=alat');
+        }
+
+        $this->wajibCsrf('index.php?page=alat');
+
+        // Isian berupa angka dibungkus (int) supaya tipenya benar-benar
+        // angka, bukan teks yang kebetulan berisi angka.
+        $data = [
+            'kode_alat'   => strtoupper((string) $this->post('kode_alat')),
+            'nama_alat'   => (string) $this->post('nama_alat'),
+            'id_kategori' => (int) $this->post('id_kategori', 0),
+            'merk'        => (string) $this->post('merk'),
+            'spesifikasi' => (string) $this->post('spesifikasi'),
+            'kondisi'     => (string) $this->post('kondisi', 'baik'),
+            'stok'        => (int) $this->post('stok', 0),
+            'lokasi'      => (string) $this->post('lokasi'),
+        ];
+
+        // ---------------------------------------------------------
+        // Validasi
+        // ---------------------------------------------------------
+        $galat = [];
+
+        if ($data['kode_alat'] === '') {
+            $galat[] = 'Kode alat wajib diisi';
+        } elseif ($this->alatModel->exists('kode_alat', $data['kode_alat'])) {
+            $galat[] = 'Kode alat sudah dipakai';
+        }
+
+        if ($data['nama_alat'] === '') {
+            $galat[] = 'Nama alat wajib diisi';
+        }
+
+        // Pengguna bisa saja melewati dropdown, jadi wajib diperiksa.
+        if ($data['id_kategori'] <= 0) {
+            $galat[] = 'Kategori wajib dipilih';
+        }
+
+        if ($data['stok'] < 0) {
+            $galat[] = 'Stok tidak boleh negatif';
+        }
+
+        // Isi dropdown mudah diubah lewat developer tools, jadi nilainya
+        // WAJIB diperiksa ulang di sini. Argumen true berarti perbandingan
+        // ketat, ikut memeriksa tipe datanya.
+        if (!in_array($data['kondisi'], ['baik', 'rusak_ringan', 'rusak_berat'], true)) {
+            $galat[] = 'Kondisi tidak valid';
+        }
+
+        if ($galat !== []) {
+            Flash::gagal(implode('. ', $galat) . '.');
+            $this->redirect('index.php?page=alat&aksi=tambah');
+        }
+
+        // Kolom stok_tersedia sengaja tidak diisi. Trigger
+        // trg_alat_before_insert di basis data yang menyamakannya
+        // dengan stok.
+        $this->alatModel->create($data);
+
+        Flash::sukses('Alat baru berhasil ditambahkan.');
+        $this->redirect('index.php?page=alat');
     }
 
     /**
