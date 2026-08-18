@@ -57,20 +57,33 @@ class AlatModel extends Model
     }
 
 
-    // =================================================================
-    // Method di bawah dikerjakan pada pertemuan berikutnya.
-    // =================================================================
-
     /**
      * Memeriksa apakah alat sedang terlibat peminjaman aktif.
+     *
+     * Dipakai sebagai pengaman sebelum menghapus.
+     *
+     * Input  : id alat.
+     * Proses : hitung baris detail_peminjaman milik alat ini yang
+     *          peminjamannya masih diajukan atau disetujui.
+     * Output : true bila sedang dipinjam, false bila aman dihapus.
      *
      * @param  int $id
      * @return bool
      */
     public function sedangDipinjam(int $id): bool
     {
-        // TODO 19 - dikerjakan pada Pertemuan 9 (hapus data)
-        return false;
+        // Status 'ditolak' dan 'selesai' tidak dihitung, karena alatnya
+        // sudah tidak dipegang siapa pun.
+        $jumlah = (int) $this->db->fetchColumn(
+            "SELECT COUNT(*)
+               FROM `detail_peminjaman` d
+               INNER JOIN `peminjaman` p ON p.`id` = d.`id_peminjaman`
+              WHERE d.`id_alat` = ?
+                AND p.`status` IN ('diajukan','disetujui')",
+            [$id]
+        );
+
+        return $jumlah > 0;
     }
 
     /**

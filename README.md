@@ -1,103 +1,71 @@
-# SIPALAT — Kunci Jawaban Pertemuan 8
+# SIPALAT — Kunci Jawaban Pertemuan 9
 
-Branch **`jawaban-alat-p8-update`** — modul **Alat** sampai tahap **ubah data**.
+Branch **`jawaban-alat-p9-delete`** — modul **Alat lengkap**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 8 — Alat, UPDATE (ubah data) |
-| **TODO terisi** | + 20, 25, dan `simpan()` diperluas |
-
-> **Pertemuan terberat.** Ada dua materi sekaligus: mengubah data, dan
-> menyesuaikan stok. Bila waktu tidak cukup, pecah menjadi dua pertemuan —
-> bagian penyesuaian stok berdiri sendiri dengan baik.
+| **Materi** | Pertemuan 9 — Alat, DELETE (hapus data) |
+| **TODO terisi** | 1–30 (seluruhnya, kedua modul) |
 
 ## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Models/AlatModel.php` | `perbarui()` dengan penyesuaian stok |
-| `Controllers/AlatController.php` | `ubah()`, `simpan()` menangani tambah + ubah |
-| `page/alat/form.php` | penanda `$ubahan`, atribut `selected` pada dropdown |
-| `page/alat/index.php` | tombol Ubah |
-| `index.php` | rute `ubah` |
+| `Models/AlatModel.php` | `sedangDipinjam()` |
+| `Controllers/AlatController.php` | `hapus()` |
+| `page/alat/index.php` | tombol Hapus berupa form POST |
+| `index.php` | rute `hapus` |
 
-## Materi 1: atribut `selected` pada dropdown
+## Dua lapis pengaman sebelum menghapus
 
-Saat membuka form ubah, dropdown harus menampilkan kategori yang sedang
-dipakai:
-
-```php
-<option value="<?= (int) $k['id'] ?>"
-    <?= $ubahan && (int) $alat['id_kategori'] === (int) $k['id'] ? 'selected' : '' ?>>
-```
-
-Tanpa `selected`, form ubah selalu menampilkan pilihan pertama — dan
-kategori alat berubah diam-diam saat disimpan. Bug ini sulit disadari
-karena tidak memunculkan pesan galat apa pun.
-
-Perhatikan `(int)` pada kedua sisi. Nilai dari basis data kadang berupa
-teks `"1"`, bukan angka `1`. Tanpa itu, perbandingan ketat `===` gagal dan
-tidak ada pilihan yang tertandai.
-
-## Materi 2: menyesuaikan stok tersedia
-
-Ini bagian tersulit di seluruh modul. Kasusnya:
-
-> Alat berstok **10**, sedang dipinjam **3** unit (`stok_tersedia` = 7).
-> Admin menambah stok fisik menjadi **15**.
-> Stok tersedia yang benar adalah **12**, bukan 15.
-
-Kalau langsung diisi 15, aplikasi mengira 3 unit yang ada di tangan orang
-masih tersimpan di gudang.
-
-```php
-$dipinjam = (int) $lama['stok'] - (int) $lama['stok_tersedia'];
-
-if ((int) $data['stok'] < $dipinjam) {
-    throw new RuntimeException(
-        "Stok tidak boleh kurang dari {$dipinjam} karena sedang dipinjam."
-    );
-}
-
-$data['stok_tersedia'] = (int) $data['stok'] - $dipinjam;
-```
-
-## Materi 3: `throw` dan `try/catch`
-
-Pertama kalinya siswa bertemu penanganan *exception*.
-
-Model **tidak boleh** menampilkan pesan ke layar — itu bukan tugasnya.
-Yang bisa dilakukan model adalah **melempar** kesalahan, lalu controller
-menangkapnya dan mengubahnya menjadi pesan yang ramah:
-
-```php
-try {
-    $this->alatModel->perbarui($id, $data);
-    Flash::sukses('Data alat berhasil diperbarui.');
-} catch (RuntimeException $e) {
-    Flash::gagal($e->getMessage());
-    $this->redirect('index.php?page=alat&aksi=ubah&id=' . $id);
-}
-```
-
-Tanpa `try/catch`, pengguna melihat halaman galat PHP — bukan pesan yang
-bisa dipahami.
-
-## Cara mendemokan di kelas
-
-Buat seolah ada unit yang sedang dipinjam, lalu coba ubah stoknya:
+**Lapis 1 — alat sedang dipinjam.**
 
 ```sql
-UPDATE alat SET stok_tersedia = stok - 3 WHERE kode_alat = 'ALT-001';
+SELECT COUNT(*)
+  FROM `detail_peminjaman` d
+  INNER JOIN `peminjaman` p ON p.`id` = d.`id_peminjaman`
+ WHERE d.`id_alat` = ?
+   AND p.`status` IN ('diajukan','disetujui')
 ```
 
-Sekarang 3 unit "sedang dipinjam". Coba ubah stok menjadi 15 — stok
-tersedia menjadi 12. Lalu coba ubah menjadi 2 — ditolak dengan pesan.
+Status `ditolak` dan `selesai` tidak dihitung, karena alatnya sudah tidak
+dipegang siapa pun. Ini query pertama siswa yang memakai JOIN langsung —
+bandingkan dengan `dipakai()` pada `KategoriModel` yang hanya satu tabel.
+
+**Lapis 2 — alat punya riwayat peminjaman.**
+
+Alat yang pernah dipinjam lalu selesai tetap tidak bisa dihapus, karena
+ditahan *foreign key* di basis data. Riwayat peminjamannya akan rusak bila
+alatnya hilang. Untuk kasus ini, bungkus `delete()` dengan `try/catch` agar
+pengguna menerima pesan yang bisa dipahami, bukan galat SQL.
+
+Pola berlapis ini sama seperti pada Kategori: aplikasi memberi pesan yang
+ramah, basis data menjadi jaring pengaman terakhir.
+
+## Kedua modul selesai
+
+Setelah pertemuan ini siswa sudah menguasai pola lengkapnya, dari yang
+paling sederhana sampai yang melibatkan relasi dan aturan stok.
+
+Langkah berikutnya bisa berupa latihan mandiri: minta siswa membuat modul
+**User** tanpa kerangka sama sekali. Tantangan barunya hanya satu —
+password harus di-*hash*, dan tidak boleh ditampilkan kembali ke formulir.
+Acuannya tersedia di branch `main`:
+
+```bash
+git show main:Controllers/UserController.php
+```
 
 ## Membandingkan
 
 ```bash
-git diff jawaban-alat-p7-create jawaban-alat-p8-update
+git diff jawaban-alat-p8-update jawaban-alat-p9-delete
+```
+
+Atau lihat perjalanan lengkap modul Alat:
+
+```bash
+git diff jawaban-p5-delete jawaban-alat-p9-delete
 ```
 
 ## Tahap lainnya
@@ -108,8 +76,8 @@ git diff jawaban-alat-p7-create jawaban-alat-p8-update
 | `jawaban-p2-read` … `jawaban-p5-delete` | 2–5 — modul Kategori |
 | `jawaban-alat-p6-read` | 6 — Alat, tampil data |
 | `jawaban-alat-p7-create` | 7 — Alat, tambah data |
-| **`jawaban-alat-p8-update`** | **8 — Alat, ubah data (branch ini)** |
-| `jawaban-alat-p9-delete` | 9 — Alat, hapus data |
+| `jawaban-alat-p8-update` | 8 — Alat, ubah data |
+| **`jawaban-alat-p9-delete`** | **9 — Alat, hapus data (branch ini)** |
 | `main` | aplikasi lengkap |
 
 ---

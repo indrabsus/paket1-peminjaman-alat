@@ -97,7 +97,15 @@ if (!defined('APP_NAME')) {
                                     <i class="fa-solid fa-pen"></i>
                                 </a>
 
-                                <?php /* Tombol Hapus dikerjakan pada Pertemuan 9. */ ?>
+                                <form method="post" action="index.php?page=alat&aksi=hapus"
+                                      class="d-inline"
+                                      data-konfirmasi="Hapus alat &quot;<?= e($a['nama_alat']) ?>&quot;?">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $a['id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

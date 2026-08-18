@@ -106,7 +106,7 @@ $rute = [
         'tambah' => [AlatController::class, 'tambah'],
         'simpan' => [AlatController::class, 'simpan'],
         'ubah'   => [AlatController::class, 'ubah'],
-        // 'hapus' ditambahkan pada Pertemuan 9
+        'hapus'  => [AlatController::class, 'hapus'],
     ],
 
     'kategori' => [

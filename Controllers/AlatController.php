@@ -213,10 +213,45 @@ class AlatController extends Controller
     /**
      * Menghapus alat.
      *
+     * Input  : $_POST['id'].
+     * Proses : pastikan alat ada dan tidak sedang dipinjam, lalu hapus.
+     * Output : redirect ke daftar alat beserta notifikasi.
+     *
      * @return void
      */
     public function hapus(): void
     {
-        // TODO 26 - dikerjakan pada Pertemuan 9 (hapus data)
+        if (!$this->isPost()) {
+            $this->redirect('index.php?page=alat');
+        }
+
+        $this->wajibCsrf('index.php?page=alat');
+
+        $id   = (int) $this->post('id');
+        $alat = $this->alatModel->find($id);
+
+        if ($alat === null) {
+            Flash::gagal('Alat tidak ditemukan.');
+            $this->redirect('index.php?page=alat');
+        }
+
+        // Lapis 1: alat yang sedang dipinjam tidak boleh hilang dari
+        // sistem, karena peminjamnya masih memegang barangnya.
+        if ($this->alatModel->sedangDipinjam($id)) {
+            Flash::gagal('Alat sedang dipinjam atau menunggu persetujuan, tidak dapat dihapus.');
+            $this->redirect('index.php?page=alat');
+        }
+
+        // Lapis 2: alat yang pernah dipinjam lalu selesai tetap ditahan
+        // oleh foreign key di basis data, supaya riwayat peminjamannya
+        // tidak rusak. Tanpa try/catch, pengguna hanya melihat galat SQL.
+        try {
+            $this->alatModel->delete($id);
+            Flash::sukses('Alat berhasil dihapus.');
+        } catch (Throwable $e) {
+            Flash::gagal('Alat tidak dapat dihapus karena masih memiliki riwayat peminjaman.');
+        }
+
+        $this->redirect('index.php?page=alat');
     }
 }
