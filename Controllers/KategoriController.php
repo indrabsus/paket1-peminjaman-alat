@@ -71,6 +71,7 @@ class KategoriController extends Controller
         $this->view('kategori/form', [
             'judul'    => 'Tambah Kategori',
             'kategori' => null,
+            'kodeBaru' => $this->kategoriModel->kodeBerikutnya(),
         ]);
     }
 
@@ -182,16 +183,52 @@ class KategoriController extends Controller
         $this->view('kategori/form', [
             'judul'    => 'Ubah Kategori',
             'kategori' => $kategori,
+            'kodeBaru' => $kategori['kode_kategori'],
         ]);
     }
 
     /**
      * Menghapus kategori.
      *
+     * Input  : $_POST['id'].
+     * Proses : pastikan datanya ada dan tidak sedang dipakai alat,
+     *          lalu hapus.
+     * Output : redirect ke daftar kategori beserta notifikasi.
+     *
      * @return void
      */
     public function hapus(): void
     {
-        // TODO 10 - dikerjakan pada Pertemuan 5 (hapus data)
+        // Menghapus hanya boleh lewat POST. Tautan biasa bisa terbuka
+        // tanpa sengaja dan datanya langsung hilang.
+        if (!$this->isPost()) {
+            $this->redirect('index.php?page=kategori');
+        }
+
+        $this->wajibCsrf('index.php?page=kategori');
+
+        $id       = (int) $this->post('id');
+        $kategori = $this->kategoriModel->find($id);
+
+        if ($kategori === null) {
+            Flash::gagal('Kategori tidak ditemukan.');
+            $this->redirect('index.php?page=kategori');
+        }
+
+        // Kategori yang masih memiliki alat tidak boleh dihapus, karena
+        // alatnya akan menjadi "yatim" tanpa kategori.
+        //
+        // Basis data sebenarnya sudah menahan lewat FOREIGN KEY dengan
+        // ON DELETE RESTRICT. Tetapi tanpa pemeriksaan di sini, pengguna
+        // hanya akan melihat pesan galat SQL yang membingungkan.
+        if ($this->kategoriModel->dipakai($id)) {
+            Flash::gagal('Kategori tidak dapat dihapus karena masih memiliki alat.');
+            $this->redirect('index.php?page=kategori');
+        }
+
+        $this->kategoriModel->delete($id);
+
+        Flash::sukses('Kategori berhasil dihapus.');
+        $this->redirect('index.php?page=kategori');
     }
 }

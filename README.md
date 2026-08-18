@@ -1,67 +1,74 @@
-# SIPALAT — Kunci Jawaban Pertemuan 4
+# SIPALAT — Kunci Jawaban Pertemuan 5
 
-Branch **`jawaban-p4-update`** — modul Kategori sampai tahap **ubah data**.
+Branch **`jawaban-p5-delete`** — modul Kategori **lengkap**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 4 — UPDATE (ubah data) |
-| **TODO terisi** | 1, 2, 5, 6, 7, 8, 9, 11, 12a, 13, 14, 15 |
-| **Belum dikerjakan** | 3, 4, 10, 12b |
+| **Materi** | Pertemuan 5 — DELETE (hapus data) |
+| **TODO terisi** | 1–15 (seluruhnya) |
 
 ## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Controllers/KategoriController.php` | `ubah()`, dan `simpan()` diperluas |
-| `page/kategori/form.php` | penanda `$ubahan`, input id tersembunyi, pengisian nilai |
-| `page/kategori/index.php` | tombol Ubah pada kolom Aksi |
-| `index.php` | rute `ubah` |
+| `Models/KategoriModel.php` | `dipakai()` dan `kodeBerikutnya()` |
+| `Controllers/KategoriController.php` | `hapus()`, kode otomatis pada `tambah()` |
+| `page/kategori/index.php` | tombol Hapus berupa form POST |
+| `index.php` | rute `hapus` |
 
-## Pelajaran utama pertemuan ini
+## Dua pelajaran utama
 
-**Satu formulir dan satu method untuk dua keperluan.**
+**1. Menghapus memakai POST, bukan tautan.**
 
-Reflek pertama siswa biasanya membuat `form_ubah.php` dan `simpanUbah()`
-yang terpisah. Padahal isian yang diminta sama persis, dan langkahnya juga
-sama: validasi lalu simpan.
-
-Pembedanya hanya **satu baris**:
+Tautan bisa terbuka tanpa sengaja — ter-klik dua kali, dibuka perayap web,
+atau di-*prefetch* peramban. Data langsung hilang tanpa konfirmasi. Karena
+itu tombol Hapus dibungkus form:
 
 ```php
-$id     = (int) $this->post('id', 0);
-$ubahan = $id > 0;
+<form method="post" action="index.php?page=kategori&aksi=hapus"
+      class="d-inline" data-konfirmasi="Hapus kategori ini?">
+    <?= csrfField() ?>
+    <input type="hidden" name="id" value="<?= (int) $k['id'] ?>">
+    <button type="submit" class="btn btn-sm btn-outline-danger">
+        <i class="fa-solid fa-trash"></i>
+    </button>
+</form>
 ```
 
-Saat menambah, formulir tidak mengirim input `id` sama sekali, sehingga
-nilainya `0`. Saat mengubah, input tersembunyi berisi id yang dikirim.
+Atribut `data-konfirmasi` memunculkan kotak "yakin?" secara otomatis;
+pengaturnya sudah tersedia di `assets/js/app.js`.
 
-Di sisi view, pembedanya juga satu baris:
+**2. Periksa dulu sebelum menghapus.**
 
-```php
-$ubahan = $kategori !== null;
-```
+Kategori yang masih memiliki alat tidak boleh dihapus, karena alatnya akan
+menjadi "yatim" tanpa kategori. Method `dipakai()` memeriksanya lebih dulu.
 
-## Jebakan yang hampir selalu muncul
+Basis data sebenarnya sudah menahan lewat `FOREIGN KEY ... ON DELETE
+RESTRICT`. Tetapi tanpa pemeriksaan di aplikasi, pengguna hanya akan
+melihat pesan galat SQL yang membingungkan. Dua lapis pengaman ini saling
+melengkapi: aplikasi memberi pesan yang ramah, basis data menjadi jaring
+pengaman terakhir.
 
-Saat mengubah data tanpa mengganti kodenya, pemeriksaan kode kembar akan
-menolak — karena data dianggap bentrok **dengan dirinya sendiri**.
+## Modul Kategori selesai
 
-Perbaikannya ada di argumen ketiga `exists()`, yang mengecualikan baris
-yang sedang diubah:
+Setelah pertemuan ini, siswa sudah menguasai pola lengkapnya. Modul
+berikutnya tinggal mengulang pola yang sama:
 
-```php
-$this->kategoriModel->exists(
-    'kode_kategori', $data['kode_kategori'], $ubahan ? $id : null
-)
-```
-
-Biarkan siswa menemui galat ini lebih dulu sebelum diberi tahu
-perbaikannya — jauh lebih membekas.
+| Modul | Tambahan yang dipelajari |
+|-------|--------------------------|
+| **Alat** | dropdown relasi ke kategori, validasi angka |
+| **User** | hash password, jangan tampilkan password lama |
 
 ## Membandingkan dengan tahap sebelumnya
 
 ```bash
-git diff jawaban-p3-create jawaban-p4-update
+git diff jawaban-p4-update jawaban-p5-delete
+```
+
+Atau lihat perjalanan lengkapnya dari kerangka kosong:
+
+```bash
+git diff starter-murid jawaban-p5-delete
 ```
 
 ## Tahap lainnya
@@ -71,8 +78,8 @@ git diff jawaban-p3-create jawaban-p4-update
 | `starter-murid` | kerangka kosong berisi TODO |
 | `jawaban-p2-read` | 2 — tampil data |
 | `jawaban-p3-create` | 3 — tambah data |
-| **`jawaban-p4-update`** | **4 — ubah data (branch ini)** |
-| `jawaban-p5-delete` | 5 — hapus data |
+| `jawaban-p4-update` | 4 — ubah data |
+| **`jawaban-p5-delete`** | **5 — hapus data (branch ini)** |
 | `main` | aplikasi lengkap |
 
 ---

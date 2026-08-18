@@ -38,7 +38,8 @@ class KategoriModel extends Model
 
 
     // =================================================================
-    // BAGIAN LANJUTAN - dikerjakan pada Pertemuan 5 (hapus data)
+    // Method di bawah tidak diwariskan dari kelas Model, karena
+    // aturannya khusus untuk kategori.
     // =================================================================
 
     /**
@@ -53,20 +54,15 @@ class KategoriModel extends Model
      */
     public function dipakai(int $id): bool
     {
-        // -------------------------------------------------------------
-        // TODO 3 - Hitung jumlah alat pada kategori ini.
-        //
-        // Petunjuk: pakai $this->db->fetchColumn() yang mengembalikan
-        //           satu nilai saja. Bentuk pemanggilannya:
-        //
-        //     $this->db->fetchColumn("SELECT ... WHERE ... = ?", [$id]);
-        //
-        // PENTING: tulis tanda tanya sebagai penampung nilai, JANGAN
-        // menyambung variabel langsung ke dalam teks query. Tanda tanya
-        // itulah yang membuat aplikasi aman dari SQL Injection.
-        // -------------------------------------------------------------
+        // Tanda tanya adalah penampung nilai. Nilainya dikirim terpisah
+        // lewat array di argumen kedua, tidak disambung ke dalam teks
+        // query. Inilah yang membuat aplikasi aman dari SQL Injection.
+        $jumlah = (int) $this->db->fetchColumn(
+            "SELECT COUNT(*) FROM `alat` WHERE `id_kategori` = ?",
+            [$id]
+        );
 
-        return false;   // ganti baris ini
+        return $jumlah > 0;
     }
 
     /**
@@ -80,14 +76,16 @@ class KategoriModel extends Model
      */
     public function kodeBerikutnya(): string
     {
-        // -------------------------------------------------------------
-        // TODO 4 - Susun kode otomatis.
-        //
-        // Petunjuk:
-        //   $this->count()                          jumlah baris saat ini
-        //   str_pad($angka, 3, '0', STR_PAD_LEFT)   ubah 5 menjadi "005"
-        // -------------------------------------------------------------
+        $urut = $this->count() + 1;
 
-        return 'KTG-001';   // ganti baris ini
+        // Bila ada kategori yang pernah dihapus, kode hasil hitungan bisa
+        // bentrok dengan yang sudah ada. Naikkan angkanya sampai benar-
+        // benar belum terpakai.
+        do {
+            $kode = 'KTG-' . str_pad((string) $urut, 3, '0', STR_PAD_LEFT);
+            $urut++;
+        } while ($this->exists('kode_kategori', $kode));
+
+        return $kode;
     }
 }

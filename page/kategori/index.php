@@ -76,7 +76,20 @@ if (!defined('APP_NAME')) {
                                     <i class="fa-solid fa-pen"></i>
                                 </a>
 
-                                <?php /* Tombol Hapus dikerjakan pada Pertemuan 5. */ ?>
+                                <?php
+                                // Tombol Hapus WAJIB berupa form POST.
+                                // Atribut data-konfirmasi memunculkan kotak
+                                // "yakin?"; pengaturnya ada di assets/js/app.js.
+                                ?>
+                                <form method="post" action="index.php?page=kategori&aksi=hapus"
+                                      class="d-inline"
+                                      data-konfirmasi="Hapus kategori &quot;<?= e($k['nama_kategori']) ?>&quot;?">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="id" value="<?= (int) $k['id'] ?>">
+                                    <button type="submit" class="btn btn-sm btn-outline-danger" title="Hapus">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     <?php endforeach; ?>

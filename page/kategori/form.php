@@ -10,6 +10,7 @@
  *   string     $judul     judul halaman
  *   array|null $kategori  null  -> mode TAMBAH (form kosong)
  *                         array -> mode UBAH  (form terisi data lama)
+ *   string     $kodeBaru  usulan kode otomatis dari model
  *
  * Nilai null itulah satu-satunya pembeda kedua mode tersebut.
  *
@@ -69,7 +70,7 @@ $ubahan = $kategori !== null;
                                    class="form-control text-uppercase"
                                    id="kode_kategori"
                                    name="kode_kategori"
-                                   value="<?= $ubahan ? e($kategori['kode_kategori']) : '' ?>"
+                                   value="<?= e($ubahan ? $kategori['kode_kategori'] : $kodeBaru) ?>"
                                    placeholder="KTG-001"
                                    required>
                             <div class="form-text">Harus unik, tidak boleh sama dengan kategori lain.</div>
