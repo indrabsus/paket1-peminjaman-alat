@@ -48,6 +48,36 @@ kode PHP-nya.
 
 ---
 
+## Berkas Kerangka Modul Kategori
+
+Modul Kategori sudah disiapkan berkas kerangkanya. Struktur kelas, nama
+method, dan penjelasannya sudah lengkap — yang dikosongkan hanya isi
+method, ditandai `TODO`. Siswa mengisi bagian kosong, bukan menulis dari
+halaman putih.
+
+| Berkas | TODO | Bagian yang dikerjakan |
+|--------|:----:|------------------------|
+| `Models/KategoriModel.php` | 1–2 | Nama tabel dan daftar kolom |
+| `Models/KategoriModel.php` | 3–4 | *(lanjutan)* `dipakai()`, `kodeBerikutnya()` |
+| `Controllers/KategoriController.php` | 5–10 | Konstruktor, tampil, tambah, simpan, ubah, hapus |
+| `page/kategori/index.php` | 11–12 | Baris tabel dan tombol aksi |
+| `page/kategori/form.php` | 13–15 | Mode form, input tersembunyi, isian |
+
+Kerjakan berurutan sesuai nomornya. Cari dengan menekan `Ctrl+F` lalu
+ketik `TODO`.
+
+**Rutenya sengaja belum didaftarkan.** Mendaftarkan rute di `index.php`
+adalah langkah 4 yang harus dikerjakan sendiri — itulah bagian yang
+mengajarkan cara kerja router.
+
+Bila macet, bandingkan dengan versi jadinya:
+
+```bash
+git show main:Controllers/KategoriController.php
+```
+
+---
+
 ## Langkah Membuat Satu Modul
 
 Kerjakan berurutan. Rute sengaja diletakkan di langkah 4: rakit dulu
