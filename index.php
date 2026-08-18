@@ -101,6 +101,13 @@ $rute = [
     // ---------------- Modul buatan siswa ----------------
     // Tambahkan rute modul baru Anda di bawah baris ini.
 
+    'alat' => [
+        'index' => [AlatController::class, 'index'],
+        // 'tambah' dan 'simpan' ditambahkan pada Pertemuan 7
+        // 'ubah'   ditambahkan pada Pertemuan 8
+        // 'hapus'  ditambahkan pada Pertemuan 9
+    ],
+
     'kategori' => [
         'index'  => [KategoriController::class, 'index'],
         'tambah' => [KategoriController::class, 'tambah'],

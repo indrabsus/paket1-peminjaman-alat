@@ -1,85 +1,63 @@
-# SIPALAT — Kunci Jawaban Pertemuan 5
+# SIPALAT — Kunci Jawaban Pertemuan 6
 
-Branch **`jawaban-p5-delete`** — modul Kategori **lengkap**.
+Branch **`jawaban-alat-p6-read`** — modul **Alat** sampai tahap **menampilkan data**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 5 — DELETE (hapus data) |
-| **TODO terisi** | 1–15 (seluruhnya) |
+| **Materi** | Pertemuan 6 — Alat, READ (tampil data) |
+| **TODO terisi** | 16, 17, 18, 21, 22, 27, 28 |
+| **Prasyarat** | Modul Kategori sudah tuntas (`jawaban-p5-delete`) |
 
-## Yang ditambahkan di pertemuan ini
+## Yang dikerjakan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Models/KategoriModel.php` | `dipakai()` dan `kodeBerikutnya()` |
-| `Controllers/KategoriController.php` | `hapus()`, kode otomatis pada `tambah()` |
-| `page/kategori/index.php` | tombol Hapus berupa form POST |
-| `index.php` | rute `hapus` |
+| `Models/AlatModel.php` | `$table`, `$fillable`, `semuaDenganKategori()` |
+| `Controllers/AlatController.php` | konstruktor (dua model) dan `index()` |
+| `page/alat/index.php` | baris tabel dan kolom stok berwarna |
+| `index.php` | rute `alat` → `index` |
+| `components/menu.php` | menu Data Alat |
 
-## Dua pelajaran utama
+## Dua hal baru dibanding modul Kategori
 
-**1. Menghapus memakai POST, bukan tautan.**
+**1. Controller memakai dua model.**
 
-Tautan bisa terbuka tanpa sengaja — ter-klik dua kali, dibuka perayap web,
-atau di-*prefetch* peramban. Data langsung hilang tanpa konfirmasi. Karena
-itu tombol Hapus dibungkus form:
+`AlatController` memanggil `AlatModel` **dan** `KategoriModel`. Itu wajar —
+sebuah controller boleh memanggil model mana pun yang datanya ia butuhkan.
+Yang dilarang adalah controller menulis SQL sendiri.
+
+**2. Data diambil dari VIEW, bukan tabel.**
+
+Tabel `alat` hanya menyimpan `id_kategori` berupa angka. Supaya yang tampil
+nama kategorinya, dibutuhkan JOIN. Query JOIN itu sudah disiapkan sekali di
+basis data sebagai VIEW `v_alat_lengkap`, sehingga model cukup membacanya
+seperti tabel biasa:
 
 ```php
-<form method="post" action="index.php?page=kategori&aksi=hapus"
-      class="d-inline" data-konfirmasi="Hapus kategori ini?">
-    <?= csrfField() ?>
-    <input type="hidden" name="id" value="<?= (int) $k['id'] ?>">
-    <button type="submit" class="btn btn-sm btn-outline-danger">
-        <i class="fa-solid fa-trash"></i>
-    </button>
-</form>
+return $this->db->fetchAll(
+    "SELECT * FROM `v_alat_lengkap` ORDER BY `nama_alat` ASC"
+);
 ```
 
-Atribut `data-konfirmasi` memunculkan kotak "yakin?" secara otomatis;
-pengaturnya sudah tersedia di `assets/js/app.js`.
+Tanyakan ke siswa: *kenapa tidak menulis JOIN langsung di model?* Jawabannya,
+query yang sama akan berulang di banyak tempat. VIEW menulisnya sekali saja.
 
-**2. Periksa dulu sebelum menghapus.**
-
-Kategori yang masih memiliki alat tidak boleh dihapus, karena alatnya akan
-menjadi "yatim" tanpa kategori. Method `dipakai()` memeriksanya lebih dulu.
-
-Basis data sebenarnya sudah menahan lewat `FOREIGN KEY ... ON DELETE
-RESTRICT`. Tetapi tanpa pemeriksaan di aplikasi, pengguna hanya akan
-melihat pesan galat SQL yang membingungkan. Dua lapis pengaman ini saling
-melengkapi: aplikasi memberi pesan yang ramah, basis data menjadi jaring
-pengaman terakhir.
-
-## Modul Kategori selesai
-
-Setelah pertemuan ini, siswa sudah menguasai pola lengkapnya. Modul
-berikutnya tinggal mengulang pola yang sama:
-
-| Modul | Tambahan yang dipelajari |
-|-------|--------------------------|
-| **Alat** | dropdown relasi ke kategori, validasi angka |
-| **User** | hash password, jangan tampilkan password lama |
-
-## Membandingkan dengan tahap sebelumnya
+## Membandingkan
 
 ```bash
-git diff jawaban-p4-update jawaban-p5-delete
-```
-
-Atau lihat perjalanan lengkapnya dari kerangka kosong:
-
-```bash
-git diff starter-murid jawaban-p5-delete
+git diff jawaban-p5-delete jawaban-alat-p6-read
 ```
 
 ## Tahap lainnya
 
 | Branch | Pertemuan |
 |--------|-----------|
-| `starter-murid` | kerangka kosong berisi TODO |
-| `jawaban-p2-read` | 2 — tampil data |
-| `jawaban-p3-create` | 3 — tambah data |
-| `jawaban-p4-update` | 4 — ubah data |
-| **`jawaban-p5-delete`** | **5 — hapus data (branch ini)** |
+| `starter-murid` | kerangka TODO 1–30 |
+| `jawaban-p2-read` … `jawaban-p5-delete` | 2–5 — modul Kategori |
+| **`jawaban-alat-p6-read`** | **6 — Alat, tampil data (branch ini)** |
+| `jawaban-alat-p7-create` | 7 — Alat, tambah data |
+| `jawaban-alat-p8-update` | 8 — Alat, ubah data |
+| `jawaban-alat-p9-delete` | 9 — Alat, hapus data |
 | `main` | aplikasi lengkap |
 
 ---

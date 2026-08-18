@@ -55,7 +55,9 @@ function susunMenu(): array
             'judul' => 'Master Data',
             'item'  => [
                 ['url' => 'index.php?page=kategori', 'page' => 'kategori',
-                 'ikon' => 'fa-tags', 'teks' => 'Kategori'],
+                 'ikon' => 'fa-tags',    'teks' => 'Kategori'],
+                ['url' => 'index.php?page=alat',     'page' => 'alat',
+                 'ikon' => 'fa-toolbox', 'teks' => 'Data Alat'],
             ],
         ];
     }
