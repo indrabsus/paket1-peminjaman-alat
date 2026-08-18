@@ -1,30 +1,40 @@
-# SIPALAT — Kunci Jawaban Pertemuan 2
+# SIPALAT — Kunci Jawaban Pertemuan 3
 
-Branch **`jawaban-p2-read`** — modul Kategori sampai tahap **menampilkan data**.
+Branch **`jawaban-p3-create`** — modul Kategori sampai tahap **tambah data**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 2 — READ (tampil data) |
-| **TODO terisi** | 1, 2, 5, 6, 11 |
-| **Belum dikerjakan** | 3, 4, 7, 8, 9, 10, 12, 13, 14, 15 |
+| **Materi** | Pertemuan 3 — CREATE (tambah data) |
+| **TODO terisi** | 1, 2, 5, 6, 7, 8, 11, 13, 14, 15 |
+| **Belum dikerjakan** | 3, 4, 9, 10, 12 |
 
-## Yang dikerjakan di pertemuan ini
+## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Models/KategoriModel.php` | `$table` dan `$fillable` |
-| `Controllers/KategoriController.php` | konstruktor (hak akses) dan `index()` |
-| `page/kategori/index.php` | perulangan baris tabel + pesan saat data kosong |
-| `index.php` | rute `kategori` → `index` |
-| `components/menu.php` | menu Kategori diaktifkan |
+| `Controllers/KategoriController.php` | `tambah()` dan `simpan()` |
+| `page/kategori/form.php` | formulir isian beserta `csrfField()` |
+| `index.php` | rute `tambah` dan `simpan` |
 
-Kolom **Aksi** sengaja masih kosong — tombol Ubah dan Hapus baru dibuat di
-Pertemuan 4 dan 5.
+## Tiga hal yang ditekankan
+
+**1. Validasi dikumpulkan, tidak berhenti di kesalahan pertama.**
+Semua kesalahan dimasukkan ke array `$galat` lebih dulu, baru ditampilkan
+sekaligus. Kalau berhenti di kesalahan pertama, pengguna harus mengirim
+form berkali-kali untuk tahu seluruh isian yang salah.
+
+**2. Validasi peramban tidak cukup.**
+Atribut `required` pada input mudah dilewati lewat *developer tools*.
+Pemeriksaan di `simpan()` itulah pengaman sebenarnya.
+
+**3. Token CSRF wajib di dua tempat.**
+`csrfField()` di dalam form, dan `wajibCsrf()` di awal `simpan()`.
+Keduanya harus ada; salah satu saja tidak melindungi.
 
 ## Membandingkan dengan tahap sebelumnya
 
 ```bash
-git diff starter-murid jawaban-p2-read
+git diff jawaban-p2-read jawaban-p3-create
 ```
 
 ## Tahap lainnya
@@ -32,8 +42,8 @@ git diff starter-murid jawaban-p2-read
 | Branch | Pertemuan |
 |--------|-----------|
 | `starter-murid` | kerangka kosong berisi TODO |
-| **`jawaban-p2-read`** | **2 — tampil data (branch ini)** |
-| `jawaban-p3-create` | 3 — tambah data |
+| `jawaban-p2-read` | 2 — tampil data |
+| **`jawaban-p3-create`** | **3 — tambah data (branch ini)** |
 | `jawaban-p4-update` | 4 — ubah data |
 | `jawaban-p5-delete` | 5 — hapus data |
 | `main` | aplikasi lengkap |

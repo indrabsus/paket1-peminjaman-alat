@@ -102,10 +102,11 @@ $rute = [
     // Tambahkan rute modul baru Anda di bawah baris ini.
 
     'kategori' => [
-        'index' => [KategoriController::class, 'index'],
-        // 'tambah' dan 'simpan' ditambahkan pada Pertemuan 3
-        // 'ubah'   ditambahkan pada Pertemuan 4
-        // 'hapus'  ditambahkan pada Pertemuan 5
+        'index'  => [KategoriController::class, 'index'],
+        'tambah' => [KategoriController::class, 'tambah'],
+        'simpan' => [KategoriController::class, 'simpan'],
+        // 'ubah'  ditambahkan pada Pertemuan 4
+        // 'hapus' ditambahkan pada Pertemuan 5
     ],
 
 ];
