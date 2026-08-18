@@ -50,20 +50,15 @@ function susunMenu(): array
     ];
 
     // ---------------- Modul buatan siswa ----------------
-    // Hapus tanda komentar di bawah setelah modul Kategori selesai dibuat,
-    // lalu tiru polanya untuk modul berikutnya.
-    //
-    // if (Auth::isAdmin()) {
-    //     $menu[] = [
-    //         'judul' => 'Master Data',
-    //         'item'  => [
-    //             ['url' => 'index.php?page=kategori', 'page' => 'kategori',
-    //              'ikon' => 'fa-tags',    'teks' => 'Kategori'],
-    //             ['url' => 'index.php?page=alat',     'page' => 'alat',
-    //              'ikon' => 'fa-toolbox', 'teks' => 'Data Alat'],
-    //         ],
-    //     ];
-    // }
+    if (Auth::isAdmin()) {
+        $menu[] = [
+            'judul' => 'Master Data',
+            'item'  => [
+                ['url' => 'index.php?page=kategori', 'page' => 'kategori',
+                 'ikon' => 'fa-tags', 'teks' => 'Kategori'],
+            ],
+        ];
+    }
 
     return $menu;
 }

@@ -1,10 +1,49 @@
-# SIPALAT — Kerangka Latihan CRUD
+# SIPALAT — Kunci Jawaban Pertemuan 2
 
-Branch **`starter-murid`** — kerangka awal untuk latihan siswa.
+Branch **`jawaban-p2-read`** — modul Kategori sampai tahap **menampilkan data**.
 
-Aplikasi ini sengaja dikosongkan: login, tampilan, paginasi, dan koneksi
-basis data sudah jadi, sedangkan **seluruh modul CRUD dihapus** agar dibangun
-sendiri oleh siswa.
+| | |
+|---|---|
+| **Materi** | Pertemuan 2 — READ (tampil data) |
+| **TODO terisi** | 1, 2, 5, 6, 11 |
+| **Belum dikerjakan** | 3, 4, 7, 8, 9, 10, 12, 13, 14, 15 |
+
+## Yang dikerjakan di pertemuan ini
+
+| Berkas | Isi |
+|--------|-----|
+| `Models/KategoriModel.php` | `$table` dan `$fillable` |
+| `Controllers/KategoriController.php` | konstruktor (hak akses) dan `index()` |
+| `page/kategori/index.php` | perulangan baris tabel + pesan saat data kosong |
+| `index.php` | rute `kategori` → `index` |
+| `components/menu.php` | menu Kategori diaktifkan |
+
+Kolom **Aksi** sengaja masih kosong — tombol Ubah dan Hapus baru dibuat di
+Pertemuan 4 dan 5.
+
+## Membandingkan dengan tahap sebelumnya
+
+```bash
+git diff starter-murid jawaban-p2-read
+```
+
+## Tahap lainnya
+
+| Branch | Pertemuan |
+|--------|-----------|
+| `starter-murid` | kerangka kosong berisi TODO |
+| **`jawaban-p2-read`** | **2 — tampil data (branch ini)** |
+| `jawaban-p3-create` | 3 — tambah data |
+| `jawaban-p4-update` | 4 — ubah data |
+| `jawaban-p5-delete` | 5 — hapus data |
+| `main` | aplikasi lengkap |
+
+---
+
+## Tentang Proyek Ini
+
+Login, tampilan, paginasi, dan koneksi basis data sudah tersedia sejak awal.
+Yang dibangun siswa adalah modul CRUD-nya.
 
 > Aplikasi versi lengkapnya ada di branch **`main`**. Gunakan sebagai kunci
 > jawaban:
