@@ -92,11 +92,12 @@ if (!defined('APP_NAME')) {
                             <td class="small text-muted"><?= e($a['lokasi'] ?: '-') ?></td>
 
                             <td class="text-end text-nowrap">
-                                <?php
-                                /* Tombol Ubah dikerjakan pada Pertemuan 8,
-                                   tombol Hapus pada Pertemuan 9. */
-                                ?>
-                                <span class="text-muted small">-</span>
+                                <a href="index.php?page=alat&aksi=ubah&id=<?= (int) $a['id'] ?>"
+                                   class="btn btn-sm btn-outline-primary" title="Ubah">
+                                    <i class="fa-solid fa-pen"></i>
+                                </a>
+
+                                <?php /* Tombol Hapus dikerjakan pada Pertemuan 9. */ ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

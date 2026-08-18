@@ -1,70 +1,103 @@
-# SIPALAT — Kunci Jawaban Pertemuan 7
+# SIPALAT — Kunci Jawaban Pertemuan 8
 
-Branch **`jawaban-alat-p7-create`** — modul **Alat** sampai tahap **tambah data**.
+Branch **`jawaban-alat-p8-update`** — modul **Alat** sampai tahap **ubah data**.
 
 | | |
 |---|---|
-| **Materi** | Pertemuan 7 — Alat, CREATE (tambah data) |
-| **TODO terisi** | + 23, 24, 29, 30 |
+| **Materi** | Pertemuan 8 — Alat, UPDATE (ubah data) |
+| **TODO terisi** | + 20, 25, dan `simpan()` diperluas |
+
+> **Pertemuan terberat.** Ada dua materi sekaligus: mengubah data, dan
+> menyesuaikan stok. Bila waktu tidak cukup, pecah menjadi dua pertemuan —
+> bagian penyesuaian stok berdiri sendiri dengan baik.
 
 ## Yang ditambahkan di pertemuan ini
 
 | Berkas | Isi |
 |--------|-----|
-| `Controllers/AlatController.php` | `tambah()` dan `simpan()` |
-| `page/alat/form.php` | formulir lengkap beserta dropdown kategori |
-| `index.php` | rute `tambah` dan `simpan` |
+| `Models/AlatModel.php` | `perbarui()` dengan penyesuaian stok |
+| `Controllers/AlatController.php` | `ubah()`, `simpan()` menangani tambah + ubah |
+| `page/alat/form.php` | penanda `$ubahan`, atribut `selected` pada dropdown |
+| `page/alat/index.php` | tombol Ubah |
+| `index.php` | rute `ubah` |
 
-## Materi inti: dropdown relasi
+## Materi 1: atribut `selected` pada dropdown
 
-Ini isian pertama yang berupa **pilihan**, bukan ketikan bebas. Sebuah
-dropdown selalu punya dua sisi:
-
-| | |
-|---|---|
-| Yang **dilihat** pengguna | nama kategori, misalnya "Elektronik" |
-| Yang **dikirim** ke server | id kategori, misalnya `1` |
-
-Kolom `id_kategori` di basis data menyimpan angkanya, bukan namanya.
-
-**Pilihan kosong di paling atas wajib ada:**
+Saat membuka form ubah, dropdown harus menampilkan kategori yang sedang
+dipakai:
 
 ```php
-<option value="">-- Pilih Kategori --</option>
+<option value="<?= (int) $k['id'] ?>"
+    <?= $ubahan && (int) $alat['id_kategori'] === (int) $k['id'] ? 'selected' : '' ?>>
 ```
 
-Tanpa itu, pilihan pertama otomatis terpilih dan pengguna bisa menyimpan
-kategori yang sebenarnya tidak pernah ia pilih.
+Tanpa `selected`, form ubah selalu menampilkan pilihan pertama — dan
+kategori alat berubah diam-diam saat disimpan. Bug ini sulit disadari
+karena tidak memunculkan pesan galat apa pun.
 
-## Validasi: tiga jenis baru
+Perhatikan `(int)` pada kedua sisi. Nilai dari basis data kadang berupa
+teks `"1"`, bukan angka `1`. Tanpa itu, perbandingan ketat `===` gagal dan
+tidak ada pilihan yang tertandai.
 
-Modul Kategori hanya memvalidasi teks kosong. Di sini ada tiga jenis baru:
+## Materi 2: menyesuaikan stok tersedia
 
-| Jenis | Contoh | Kenapa perlu |
-|-------|--------|--------------|
-| **Relasi** | `id_kategori <= 0` | Pengguna bisa melewati dropdown |
-| **Angka** | `stok < 0` | Stok negatif tidak masuk akal |
-| **Pilihan tetap** | `in_array($kondisi, [...], true)` | Isi dropdown mudah diubah lewat *developer tools* |
+Ini bagian tersulit di seluruh modul. Kasusnya:
 
-Yang ketiga paling sering terlupakan. Dropdown **bukan** pengaman — isinya
-bisa diganti sesuka hati dari peramban. Nilai dari dropdown wajib diperiksa
-ulang di server.
+> Alat berstok **10**, sedang dipinjam **3** unit (`stok_tersedia` = 7).
+> Admin menambah stok fisik menjadi **15**.
+> Stok tersedia yang benar adalah **12**, bukan 15.
 
-Argumen `true` pada `in_array()` berarti perbandingan ketat, ikut memeriksa
-tipe data. Biasakan selalu memakainya.
+Kalau langsung diisi 15, aplikasi mengira 3 unit yang ada di tangan orang
+masih tersimpan di gudang.
 
-## Yang tidak perlu dikerjakan
+```php
+$dipinjam = (int) $lama['stok'] - (int) $lama['stok_tersedia'];
 
-Kolom `stok_tersedia` **tidak** diisi saat menambah. Trigger
-`trg_alat_before_insert` di basis data yang menyamakannya dengan `stok`.
+if ((int) $data['stok'] < $dipinjam) {
+    throw new RuntimeException(
+        "Stok tidak boleh kurang dari {$dipinjam} karena sedang dipinjam."
+    );
+}
 
-Tunjukkan buktinya ke siswa: tambahkan alat berstok 8, lalu periksa di
-phpMyAdmin — `stok_tersedia` sudah terisi 8 tanpa ditulis di kode.
+$data['stok_tersedia'] = (int) $data['stok'] - $dipinjam;
+```
+
+## Materi 3: `throw` dan `try/catch`
+
+Pertama kalinya siswa bertemu penanganan *exception*.
+
+Model **tidak boleh** menampilkan pesan ke layar — itu bukan tugasnya.
+Yang bisa dilakukan model adalah **melempar** kesalahan, lalu controller
+menangkapnya dan mengubahnya menjadi pesan yang ramah:
+
+```php
+try {
+    $this->alatModel->perbarui($id, $data);
+    Flash::sukses('Data alat berhasil diperbarui.');
+} catch (RuntimeException $e) {
+    Flash::gagal($e->getMessage());
+    $this->redirect('index.php?page=alat&aksi=ubah&id=' . $id);
+}
+```
+
+Tanpa `try/catch`, pengguna melihat halaman galat PHP — bukan pesan yang
+bisa dipahami.
+
+## Cara mendemokan di kelas
+
+Buat seolah ada unit yang sedang dipinjam, lalu coba ubah stoknya:
+
+```sql
+UPDATE alat SET stok_tersedia = stok - 3 WHERE kode_alat = 'ALT-001';
+```
+
+Sekarang 3 unit "sedang dipinjam". Coba ubah stok menjadi 15 — stok
+tersedia menjadi 12. Lalu coba ubah menjadi 2 — ditolak dengan pesan.
 
 ## Membandingkan
 
 ```bash
-git diff jawaban-alat-p6-read jawaban-alat-p7-create
+git diff jawaban-alat-p7-create jawaban-alat-p8-update
 ```
 
 ## Tahap lainnya
@@ -74,8 +107,8 @@ git diff jawaban-alat-p6-read jawaban-alat-p7-create
 | `starter-murid` | kerangka TODO 1–30 |
 | `jawaban-p2-read` … `jawaban-p5-delete` | 2–5 — modul Kategori |
 | `jawaban-alat-p6-read` | 6 — Alat, tampil data |
-| **`jawaban-alat-p7-create`** | **7 — Alat, tambah data (branch ini)** |
-| `jawaban-alat-p8-update` | 8 — Alat, ubah data |
+| `jawaban-alat-p7-create` | 7 — Alat, tambah data |
+| **`jawaban-alat-p8-update`** | **8 — Alat, ubah data (branch ini)** |
 | `jawaban-alat-p9-delete` | 9 — Alat, hapus data |
 | `main` | aplikasi lengkap |
 

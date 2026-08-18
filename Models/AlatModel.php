@@ -76,13 +76,48 @@ class AlatModel extends Model
     /**
      * Memperbarui alat sekaligus menyesuaikan stok tersedia.
      *
+     * CONTOH KASUS
+     *   Alat berstok 10 dengan stok_tersedia 7, berarti 3 unit sedang
+     *   dipinjam. Admin menambah stok fisik menjadi 15. Stok tersedia
+     *   yang benar adalah 15 - 3 = 12, BUKAN 15.
+     *
+     *   Kalau langsung diisi 15, aplikasi akan mengira 3 unit yang ada
+     *   di tangan orang masih tersimpan di gudang.
+     *
+     * Input  : id alat dan data baru dari formulir.
+     * Proses : hitung jumlah yang sedang dipinjam, lalu susun ulang
+     *          stok_tersedia berdasarkan stok fisik yang baru.
+     * Output : jumlah baris yang terpengaruh.
+     *
      * @param  int                  $id
      * @param  array<string, mixed> $data
      * @return int
+     * @throws RuntimeException Bila stok baru lebih kecil dari jumlah dipinjam.
      */
     public function perbarui(int $id, array $data): int
     {
-        // TODO 20 - dikerjakan pada Pertemuan 8 (ubah data)
+        $lama = $this->find($id);
+
+        if ($lama === null) {
+            return 0;
+        }
+
+        $stokBaru = (int) $data['stok'];
+        $dipinjam = (int) $lama['stok'] - (int) $lama['stok_tersedia'];
+
+        // Stok tidak mungkin 2 kalau 3 unit sedang di tangan orang.
+        //
+        // Model tidak boleh menampilkan pesan ke layar, itu bukan
+        // tugasnya. Yang bisa dilakukan adalah MELEMPAR kesalahan, lalu
+        // controller yang menangkap dan mengubahnya jadi pesan ramah.
+        if ($stokBaru < $dipinjam) {
+            throw new RuntimeException(
+                "Stok tidak boleh kurang dari {$dipinjam} karena sedang dipinjam."
+            );
+        }
+
+        $data['stok_tersedia'] = $stokBaru - $dipinjam;
+
         return $this->update($id, $data);
     }
 

@@ -79,10 +79,11 @@ class AlatController extends Controller
     }
 
     /**
-     * Menyimpan alat baru.
+     * Menyimpan data alat, baik tambah maupun ubah.
      *
      * Input  : seluruh field dari $_POST.
-     * Proses : periksa token keamanan, validasi isian, lalu simpan.
+     * Proses : periksa token keamanan, validasi isian, lalu simpan atau
+     *          perbarui sesuai ada tidaknya id.
      * Output : redirect ke daftar alat beserta notifikasi.
      *
      * @return void
@@ -94,6 +95,10 @@ class AlatController extends Controller
         }
 
         $this->wajibCsrf('index.php?page=alat');
+
+        // Pembeda tambah dan ubah, sama seperti pada modul Kategori.
+        $id     = (int) $this->post('id', 0);
+        $ubahan = $id > 0;
 
         // Isian berupa angka dibungkus (int) supaya tipenya benar-benar
         // angka, bukan teks yang kebetulan berisi angka.
@@ -115,7 +120,10 @@ class AlatController extends Controller
 
         if ($data['kode_alat'] === '') {
             $galat[] = 'Kode alat wajib diisi';
-        } elseif ($this->alatModel->exists('kode_alat', $data['kode_alat'])) {
+        } elseif ($this->alatModel->exists(
+            'kode_alat', $data['kode_alat'], $ubahan ? $id : null
+        )) {
+            // Argumen ketiga mengecualikan baris yang sedang diubah.
             $galat[] = 'Kode alat sudah dipakai';
         }
 
@@ -139,28 +147,67 @@ class AlatController extends Controller
             $galat[] = 'Kondisi tidak valid';
         }
 
+        $kembali = 'index.php?page=alat&aksi='
+                 . ($ubahan ? 'ubah&id=' . $id : 'tambah');
+
         if ($galat !== []) {
             Flash::gagal(implode('. ', $galat) . '.');
-            $this->redirect('index.php?page=alat&aksi=tambah');
+            $this->redirect($kembali);
         }
 
-        // Kolom stok_tersedia sengaja tidak diisi. Trigger
-        // trg_alat_before_insert di basis data yang menyamakannya
-        // dengan stok.
-        $this->alatModel->create($data);
+        // perbarui() bisa melempar RuntimeException bila stok baru lebih
+        // kecil dari jumlah yang sedang dipinjam. Tangkap di sini supaya
+        // pengguna menerima pesan biasa, bukan halaman galat PHP.
+        try {
+            if ($ubahan) {
+                // Dipanggil perbarui(), bukan update() bawaan, supaya
+                // stok_tersedia ikut dihitung ulang.
+                $this->alatModel->perbarui($id, $data);
+                Flash::sukses('Data alat berhasil diperbarui.');
+            } else {
+                // Saat menambah, stok_tersedia diurus trigger basis data.
+                $this->alatModel->create($data);
+                Flash::sukses('Alat baru berhasil ditambahkan.');
+            }
+        } catch (RuntimeException $e) {
+            Flash::gagal($e->getMessage());
+            $this->redirect($kembali);
+        }
 
-        Flash::sukses('Alat baru berhasil ditambahkan.');
         $this->redirect('index.php?page=alat');
     }
 
     /**
      * Menampilkan formulir ubah alat.
      *
+     * Input  : $_GET['id'].
+     * Proses : ambil data alat beserta daftar kategori untuk dropdown.
+     * Output : halaman page/alat/form.php yang sudah terisi.
+     *
      * @return void
      */
     public function ubah(): void
     {
-        // TODO 25 - dikerjakan pada Pertemuan 8 (ubah data)
+        $id = (int) $this->get('id');
+
+        // Dipakai find(), bukan semuaDenganKategori(), karena yang
+        // dibutuhkan formulir adalah id_kategori-nya untuk menandai
+        // pilihan mana yang sedang terpilih di dropdown.
+        $alat = $this->alatModel->find($id);
+
+        if ($alat === null) {
+            Flash::gagal('Alat tidak ditemukan.');
+            $this->redirect('index.php?page=alat');
+        }
+
+        // Jangan lupa kategoriList. Kalau lupa, dropdown-nya kosong dan
+        // form ubah tidak bisa disimpan.
+        $this->view('alat/form', [
+            'judul'        => 'Ubah Alat',
+            'alat'         => $alat,
+            'kategoriList' => $this->kategoriModel->all('nama_kategori ASC'),
+            'kodeBaru'     => $alat['kode_alat'],
+        ]);
     }
 
     /**
