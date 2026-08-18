@@ -12,13 +12,35 @@ if (!defined('APP_NAME')) {
 /**
  * Menyusun daftar menu sesuai role pengguna aktif.
  *
+ * ---------------------------------------------------------------------
+ * LANGKAH 5 - MENAMPILKAN MODUL DI SIDEBAR
+ * ---------------------------------------------------------------------
+ * Ini langkah terakhir setelah modul Anda bisa dibuka lewat URL.
+ *
+ * Struktur satu grup menu:
+ *
+ *   [
+ *       'judul' => 'Nama Grup',
+ *       'item'  => [
+ *           ['url'  => 'index.php?page=kategori',
+ *            'page' => 'kategori',          // dipakai untuk menandai menu aktif
+ *            'ikon' => 'fa-tags',           // nama ikon FontAwesome
+ *            'teks' => 'Kategori'],
+ *       ],
+ *   ]
+ *
+ * Bungkus dengan Auth::isAdmin() bila menu hanya untuk admin,
+ * Auth::isPetugas() untuk petugas, atau Auth::isPeminjam() untuk peminjam.
+ * Contoh lengkapnya ada di blok yang dikomentari di bawah.
+ * ---------------------------------------------------------------------
+ *
  * @return array<int, array{judul: string, item: array<int, array{url: string, page: string, ikon: string, teks: string}>}>
  */
 function susunMenu(): array
 {
     $menu = [];
 
-    // ---------------- Umum ----------------
+    // ---------------- Umum (semua role) ----------------
     $menu[] = [
         'judul' => 'Umum',
         'item'  => [
@@ -27,79 +49,21 @@ function susunMenu(): array
         ],
     ];
 
-    if (Auth::isAdmin()) {
-        $menu[] = [
-            'judul' => 'Master Data',
-            'item'  => [
-                ['url' => 'index.php?page=user',     'page' => 'user',
-                 'ikon' => 'fa-users',        'teks' => 'Kelola User'],
-                ['url' => 'index.php?page=kategori', 'page' => 'kategori',
-                 'ikon' => 'fa-tags',         'teks' => 'Kategori'],
-                ['url' => 'index.php?page=alat',     'page' => 'alat',
-                 'ikon' => 'fa-toolbox',      'teks' => 'Data Alat'],
-            ],
-        ];
-
-        $menu[] = [
-            'judul' => 'Transaksi',
-            'item'  => [
-                ['url' => 'index.php?page=peminjaman',   'page' => 'peminjaman',
-                 'ikon' => 'fa-hand-holding-hand', 'teks' => 'Peminjaman'],
-                ['url' => 'index.php?page=pengembalian', 'page' => 'pengembalian',
-                 'ikon' => 'fa-rotate-left',       'teks' => 'Pengembalian'],
-            ],
-        ];
-
-        $menu[] = [
-            'judul' => 'Sistem',
-            'item'  => [
-                ['url' => 'index.php?page=laporan', 'page' => 'laporan',
-                 'ikon' => 'fa-file-lines',   'teks' => 'Laporan'],
-                ['url' => 'index.php?page=log',     'page' => 'log',
-                 'ikon' => 'fa-clock-rotate-left', 'teks' => 'Log Aktifitas'],
-            ],
-        ];
-    }
-
-    if (Auth::isPetugas()) {
-        $menu[] = [
-            'judul' => 'Pelayanan',
-            'item'  => [
-                ['url' => 'index.php?page=peminjaman&aksi=persetujuan', 'page' => 'peminjaman',
-                 'ikon' => 'fa-clipboard-check', 'teks' => 'Persetujuan'],
-                ['url' => 'index.php?page=pengembalian&aksi=proses',    'page' => 'pengembalian',
-                 'ikon' => 'fa-rotate-left',     'teks' => 'Proses Pengembalian'],
-            ],
-        ];
-
-        $menu[] = [
-            'judul' => 'Data',
-            'item'  => [
-                ['url' => 'index.php?page=alat',       'page' => 'alat',
-                 'ikon' => 'fa-toolbox',           'teks' => 'Daftar Alat'],
-                ['url' => 'index.php?page=peminjaman', 'page' => 'peminjaman',
-                 'ikon' => 'fa-hand-holding-hand', 'teks' => 'Data Peminjaman'],
-                ['url' => 'index.php?page=laporan',    'page' => 'laporan',
-                 'ikon' => 'fa-file-lines',        'teks' => 'Laporan'],
-            ],
-        ];
-    }
-
-    if (Auth::isPeminjam()) {
-        $menu[] = [
-            'judul' => 'Peminjaman',
-            'item'  => [
-                ['url' => 'index.php?page=alat',                     'page' => 'alat',
-                 'ikon' => 'fa-toolbox',           'teks' => 'Daftar Alat'],
-                ['url' => 'index.php?page=peminjaman&aksi=ajukan',   'page' => 'peminjaman',
-                 'ikon' => 'fa-square-plus',       'teks' => 'Ajukan Peminjaman'],
-                ['url' => 'index.php?page=peminjaman',               'page' => 'peminjaman',
-                 'ikon' => 'fa-hand-holding-hand', 'teks' => 'Peminjaman Saya'],
-                ['url' => 'index.php?page=pengembalian&aksi=proses', 'page' => 'pengembalian',
-                 'ikon' => 'fa-rotate-left',       'teks' => 'Kembalikan Alat'],
-            ],
-        ];
-    }
+    // ---------------- Modul buatan siswa ----------------
+    // Hapus tanda komentar di bawah setelah modul Kategori selesai dibuat,
+    // lalu tiru polanya untuk modul berikutnya.
+    //
+    // if (Auth::isAdmin()) {
+    //     $menu[] = [
+    //         'judul' => 'Master Data',
+    //         'item'  => [
+    //             ['url' => 'index.php?page=kategori', 'page' => 'kategori',
+    //              'ikon' => 'fa-tags',    'teks' => 'Kategori'],
+    //             ['url' => 'index.php?page=alat',     'page' => 'alat',
+    //              'ikon' => 'fa-toolbox', 'teks' => 'Data Alat'],
+    //         ],
+    //     ];
+    // }
 
     return $menu;
 }

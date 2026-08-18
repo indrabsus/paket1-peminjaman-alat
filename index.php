@@ -5,7 +5,7 @@
  * Satu-satunya titik masuk aplikasi. Seluruh permintaan diarahkan ke
  * controller yang sesuai berdasarkan parameter ?page= dan &aksi=.
  *
- * Contoh: index.php?page=alat&aksi=ubah&id=3
+ * Contoh: index.php?page=kategori&aksi=ubah&id=3
  *
  * @package PeminjamanAlat
  */
@@ -22,6 +22,9 @@ require_once __DIR__ . '/Core/Controller.php';
 
 /**
  * Autoloader sederhana untuk kelas Controller dan Model.
+ *
+ * Berkat autoloader ini, controller dan model baru cukup diletakkan di
+ * foldernya masing-masing tanpa perlu ditulis require satu per satu.
  *
  * @param  string $kelas
  * @return void
@@ -54,6 +57,25 @@ if ($page === '') {
  *
  * Struktur: 'page' => ['aksi' => [NamaController, namaMethod]]
  * Setiap controller memeriksa sendiri hak akses yang dibutuhkan.
+ *
+ * ---------------------------------------------------------------------
+ * LANGKAH 4 - MENDAFTARKAN MODUL BARU
+ * ---------------------------------------------------------------------
+ * Modul baru TIDAK akan bisa dibuka sebelum didaftarkan di sini.
+ * Inilah "saklar" yang menyalakan modul yang sudah Anda rakit.
+ *
+ * Contoh untuk modul Kategori:
+ *
+ *   'kategori' => [
+ *       'index'  => [KategoriController::class, 'index'],
+ *       'tambah' => [KategoriController::class, 'tambah'],
+ *       'ubah'   => [KategoriController::class, 'ubah'],
+ *       'simpan' => [KategoriController::class, 'simpan'],
+ *       'hapus'  => [KategoriController::class, 'hapus'],
+ *   ],
+ *
+ * Aksi yang tidak terdaftar otomatis menghasilkan halaman 404.
+ * ---------------------------------------------------------------------
  */
 $rute = [
     // ---------------- Autentikasi ----------------
@@ -76,69 +98,9 @@ $rute = [
         'index' => [DashboardController::class, 'index'],
     ],
 
-    // ---------------- Master: User (admin) ----------------
-    'user' => [
-        'index'  => [UserController::class, 'index'],
-        'tambah' => [UserController::class, 'tambah'],
-        'ubah'   => [UserController::class, 'ubah'],
-        'simpan' => [UserController::class, 'simpan'],
-        'hapus'  => [UserController::class, 'hapus'],
-    ],
+    // ---------------- Modul buatan siswa ----------------
+    // Tambahkan rute modul baru Anda di bawah baris ini.
 
-    // ---------------- Master: Kategori (admin) ----------------
-    'kategori' => [
-        'index'  => [KategoriController::class, 'index'],
-        'tambah' => [KategoriController::class, 'tambah'],
-        'ubah'   => [KategoriController::class, 'ubah'],
-        'simpan' => [KategoriController::class, 'simpan'],
-        'hapus'  => [KategoriController::class, 'hapus'],
-    ],
-
-    // ---------------- Master: Alat ----------------
-    'alat' => [
-        'index'  => [AlatController::class, 'index'],
-        'detail' => [AlatController::class, 'detail'],
-        'tambah' => [AlatController::class, 'tambah'],
-        'ubah'   => [AlatController::class, 'ubah'],
-        'simpan' => [AlatController::class, 'simpan'],
-        'hapus'  => [AlatController::class, 'hapus'],
-    ],
-
-    // ---------------- Transaksi: Peminjaman ----------------
-    'peminjaman' => [
-        'index'       => [PeminjamanController::class, 'index'],
-        'detail'      => [PeminjamanController::class, 'detail'],
-        'ajukan'      => [PeminjamanController::class, 'ajukan'],
-        'simpanajuan' => [PeminjamanController::class, 'simpanAjuan'],
-        'setujui'     => [PeminjamanController::class, 'setujui'],
-        'batal'       => [PeminjamanController::class, 'batal'],
-        'hapus'       => [PeminjamanController::class, 'hapus'],
-        'persetujuan' => [PeminjamanController::class, 'persetujuan'],
-    ],
-
-    // ---------------- Transaksi: Pengembalian ----------------
-    'pengembalian' => [
-        'index'  => [PengembalianController::class, 'index'],
-        'proses' => [PengembalianController::class, 'proses'],
-        'form'   => [PengembalianController::class, 'form'],
-        'simpan' => [PengembalianController::class, 'simpan'],
-        'detail' => [PengembalianController::class, 'detail'],
-        'ubah'   => [PengembalianController::class, 'ubah'],
-        'hapus'  => [PengembalianController::class, 'hapus'],
-    ],
-
-    // ---------------- Laporan (petugas & admin) ----------------
-    'laporan' => [
-        'index' => [LaporanController::class, 'index'],
-        'cetak' => [LaporanController::class, 'cetak'],
-        'csv'   => [LaporanController::class, 'csv'],
-    ],
-
-    // ---------------- Log Aktifitas (admin) ----------------
-    'log' => [
-        'index'     => [LogController::class, 'index'],
-        'bersihkan' => [LogController::class, 'bersihkan'],
-    ],
 ];
 
 // ---------------------------------------------------------------------
@@ -147,7 +109,8 @@ $rute = [
 if (!isset($rute[$page][$aksi])) {
     http_response_code(404);
     $judul = '404 - Tidak Ditemukan';
-    $pesan = 'Halaman yang Anda cari tidak ditemukan.';
+    $pesan = 'Halaman yang Anda cari tidak ditemukan. '
+           . 'Bila ini modul baru, pastikan rutenya sudah didaftarkan di index.php.';
 
     require BASE_PATH . '/components/header.php';
     require BASE_PATH . '/components/menu.php';
